@@ -1886,6 +1886,15 @@ def retrieve_volunteer(question, faq_records, limit=4):
 
     scored = []
 
+    # Prioritise reviewed volunteer guidance for clear role/skills intents.
+    q = question.lower()
+    role_intent = bool(re.search(
+        r"\b(roles?|opportunities|positions?)\b", q
+    ))
+    skills_intent = bool(re.search(
+        r"\b(skills?|qualifications?)\b", q
+    ))
+
     for record in faq_records:
         question_tokens = tokens(record["question"])
         category_tokens = tokens(record["category"])
@@ -1905,7 +1914,20 @@ def retrieve_volunteer(question, faq_records, limit=4):
             + similarity * 2
         )
 
-        if overlap > 0 or similarity >= 0.65:
+        # Boost only the relevant volunteer FAQ, when available.
+        intent_match = False
+
+        if role_intent and record["id"] == "CYF-V-004":
+            score += 20
+            intent_match = True
+
+        if skills_intent and record["id"] in {
+            "CYF-V-002", "CYF-V-009"
+        }:
+            score += 20
+            intent_match = True
+
+        if overlap > 0 or similarity >= 0.65 or intent_match:
             scored.append((score, record))
 
     scored.sort(key=lambda item: item[0], reverse=True)
