@@ -26,6 +26,12 @@ from faq_loader import (
 from chat_utils import TOPIC_RESPONSES, repeated_onboarding_followup, clarify_ambiguous_link
 from chat_engine import generate_ai_reply
 
+from volunteer_registration import (
+    is_volunteer_registration_question,
+    check_registration_status,
+    registration_status_reply,
+)
+
 
 load_dotenv()
 st.set_page_config(page_title="CYF AI Concierge", page_icon="💬")
@@ -595,6 +601,13 @@ if prompt := st.chat_input(chat_placeholder):
 
         elif not records:
             reply = get_no_records_reply(st.session_state.user_role)
+
+        elif (
+            st.session_state.user_role == "volunteer"
+            and is_volunteer_registration_question(prompt)
+        ):
+            registration_result = check_registration_status()
+            reply = registration_status_reply(registration_result)
 
 
         else:
