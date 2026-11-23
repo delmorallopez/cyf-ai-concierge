@@ -41,3 +41,26 @@ def test_weekly_hours_prioritises_commitment_guidance():
     )
     assert matches
     assert matches[0] == "CYF-V-007"
+
+
+def test_two_hour_commitment_includes_general_eligibility():
+    matches = volunteer_matches(
+        "Can I volunteer for only 2 hours per week?"
+    )
+    assert "CYF-V-007" in matches
+    assert "CYF-V-001" in matches
+
+
+def test_every_other_month_retrieves_reduced_frequency_guidance():
+    matches = volunteer_matches(
+        "Can I volunteer every other month?"
+    )
+    assert "CYF-V-007" in matches
+
+
+def test_one_hour_commitment_includes_both_guidance_records():
+    matches = volunteer_matches(
+        "Can I volunteer just 1 hour a week?"
+    )
+    assert "CYF-V-001" in matches
+    assert "CYF-V-007" in matches

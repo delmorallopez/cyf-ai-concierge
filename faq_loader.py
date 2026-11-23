@@ -1899,6 +1899,14 @@ def retrieve_volunteer(question, faq_records, limit=4):
     )) or bool(re.search(
         r"\bhow long\b", q
     ))
+    weekly_hours_intent = bool(re.search(
+        r"\b(hours?|hrs?)\b", q
+    )) and bool(re.search(
+        r"\b(week|weekly)\b", q
+    ))
+    reduced_frequency_intent = bool(re.search(
+        r"\bevery other month\b", q
+    ))
 
     for record in faq_records:
         question_tokens = tokens(record["question"])
@@ -1934,6 +1942,16 @@ def retrieve_volunteer(question, faq_records, limit=4):
 
         if duration_intent and record["id"] == "CYF-V-001":
             score += 20
+            intent_match = True
+
+        if weekly_hours_intent and record["id"] in {
+            "CYF-V-001", "CYF-V-007"
+        }:
+            score += 20
+            intent_match = True
+
+        if reduced_frequency_intent and record["id"] == "CYF-V-007":
+            score += 25
             intent_match = True
 
         if overlap > 0 or similarity >= 0.65 or intent_match:
