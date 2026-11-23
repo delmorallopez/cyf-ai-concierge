@@ -1894,6 +1894,11 @@ def retrieve_volunteer(question, faq_records, limit=4):
     skills_intent = bool(re.search(
         r"\b(skills?|qualifications?)\b", q
     ))
+    duration_intent = bool(re.search(
+        r"\b(months?|duration)\b", q
+    )) or bool(re.search(
+        r"\bhow long\b", q
+    ))
 
     for record in faq_records:
         question_tokens = tokens(record["question"])
@@ -1924,6 +1929,10 @@ def retrieve_volunteer(question, faq_records, limit=4):
         if skills_intent and record["id"] in {
             "CYF-V-002", "CYF-V-009"
         }:
+            score += 20
+            intent_match = True
+
+        if duration_intent and record["id"] == "CYF-V-001":
             score += 20
             intent_match = True
 

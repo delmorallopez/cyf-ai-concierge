@@ -25,3 +25,19 @@ def test_opportunities_question_prioritises_roles_faq():
     matches = volunteer_matches("What volunteer opportunities are available?")
     assert matches
     assert matches[0] == "CYF-V-004"
+
+
+def test_three_month_commitment_retrieves_six_month_requirement():
+    matches = volunteer_matches(
+        "Can I volunteer for only 3 months instead of 6 months?"
+    )
+    assert matches
+    assert matches[0] == "CYF-V-001"
+
+
+def test_weekly_hours_prioritises_commitment_guidance():
+    matches = volunteer_matches(
+        "Can I volunteer for only 2 hours per week?"
+    )
+    assert matches
+    assert matches[0] == "CYF-V-007"
