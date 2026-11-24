@@ -1913,6 +1913,12 @@ def retrieve_volunteer(question, faq_records, limit=4):
         q,
     ))
 
+    non_technical_role_intent = bool(re.search(
+        r"\b(marketing|communications?|community events?|"
+        r"event management|outreach|partnerships?)\b",
+        q,
+    ))
+
     for record in faq_records:
         question_tokens = tokens(record["question"])
         category_tokens = tokens(record["category"])
@@ -1936,6 +1942,10 @@ def retrieve_volunteer(question, faq_records, limit=4):
         intent_match = False
 
         if role_intent and record["id"] == "CYF-V-004":
+            score += 20
+            intent_match = True
+
+        if non_technical_role_intent and record["id"] == "CYF-V-004":
             score += 20
             intent_match = True
 

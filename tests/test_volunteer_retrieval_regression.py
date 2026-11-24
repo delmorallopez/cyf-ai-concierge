@@ -73,3 +73,12 @@ def test_volunteer_training_retrieves_onboarding_requirements():
     )
 
     assert "CYF-V-003" in matches
+
+def test_non_technical_volunteer_retrieves_relevant_roles():
+    matches = volunteer_matches(
+        "I don't have any programming experience, "
+        "but I have experience in marketing and organising "
+        "community events. Can I still volunteer with CodeYourFuture?"
+    )
+
+    assert "CYF-V-004" in matches
