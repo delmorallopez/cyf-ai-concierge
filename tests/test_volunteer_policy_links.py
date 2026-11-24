@@ -43,3 +43,25 @@ def test_training_prerequisite_policy_is_volunteer_specific():
     policy = " ".join(policy.split())
 
     assert "do not infer that training must be completed" not in policy
+
+def test_volunteer_policy_does_not_assume_years_of_experience():
+    policy = get_system_policy("volunteer").lower()
+    policy = " ".join(policy.split())
+
+    assert "do not assume years of professional experience" in policy
+
+
+def test_volunteer_policy_requires_evidence_for_technical_roles():
+    policy = get_system_policy("volunteer").lower()
+    policy = " ".join(policy.split())
+
+    assert "do not invent programming language requirements" in policy
+    assert "do not assume one programming language can substitute for another" in policy
+    assert "do not confirm eligibility for specific technical roles" in policy
+
+
+def test_technical_role_policy_is_volunteer_specific():
+    policy = get_system_policy("trainee").lower()
+    policy = " ".join(policy.split())
+
+    assert "do not confirm eligibility for specific technical roles" not in policy
