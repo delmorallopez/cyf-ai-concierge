@@ -19,3 +19,11 @@ def test_volunteer_no_match_does_not_link_to_trainee_application():
         "Where exactly do I sign up to volunteer? Can you give me the link?",
     )
     assert TRAINEE_URL not in reply
+
+
+def test_volunteer_policy_distinguishes_slack_from_portal_support():
+    policy = get_system_policy("volunteer").lower()
+
+    assert "slack invitation" in policy
+    assert "portal" in policy
+    assert "do not suggest" in policy

@@ -25,6 +25,7 @@ from faq_loader import (
 
 from chat_utils import TOPIC_RESPONSES, repeated_onboarding_followup, clarify_ambiguous_link
 from chat_engine import generate_ai_reply
+from volunteer_support import volunteer_support_reply
 
 from volunteer_registration import (
     is_volunteer_registration_question,
@@ -631,7 +632,22 @@ if prompt := st.chat_input(chat_placeholder):
                 if controlled is not None:
                     reply = controlled
 
-                # 5. Check OpenAI API configuration
+                # 5. Check volunteer Slack support evidence
+                elif (
+                    st.session_state.user_role == "volunteer"
+                    and (
+                        support_reply := volunteer_support_reply(
+                            search_query,
+                            [
+                                r for r in matches
+                                if controlled_reply(r) is None
+                            ],
+                        )
+                    ) is not None
+                ):
+                    reply = support_reply
+
+                # 6. Check OpenAI API configuration
                 elif not os.getenv("OPENAI_API_KEY"):
                     reply = (
                         "An OpenAI API key is required "
