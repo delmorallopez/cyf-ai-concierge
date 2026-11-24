@@ -1908,6 +1908,11 @@ def retrieve_volunteer(question, faq_records, limit=4):
         r"\bevery other month\b", q
     ))
 
+    training_intent = bool(re.search(
+        r"\b(training|safeguarding|volunteer agreement|code of conduct)\b",
+        q,
+    ))
+
     for record in faq_records:
         question_tokens = tokens(record["question"])
         category_tokens = tokens(record["category"])
@@ -1952,6 +1957,10 @@ def retrieve_volunteer(question, faq_records, limit=4):
 
         if reduced_frequency_intent and record["id"] == "CYF-V-007":
             score += 25
+            intent_match = True
+
+        if training_intent and record["id"] == "CYF-V-003":
+            score += 20
             intent_match = True
 
         if overlap > 0 or similarity >= 0.65 or intent_match:

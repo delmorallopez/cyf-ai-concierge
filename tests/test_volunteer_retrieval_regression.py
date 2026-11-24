@@ -64,3 +64,12 @@ def test_one_hour_commitment_includes_both_guidance_records():
     )
     assert "CYF-V-001" in matches
     assert "CYF-V-007" in matches
+
+
+def test_volunteer_training_retrieves_onboarding_requirements():
+    matches = volunteer_matches(
+        "Do I need to complete any training before "
+        "I can start volunteering with CodeYourFuture?"
+    )
+
+    assert "CYF-V-003" in matches

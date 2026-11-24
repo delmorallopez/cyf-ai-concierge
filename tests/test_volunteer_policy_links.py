@@ -27,3 +27,19 @@ def test_volunteer_policy_distinguishes_slack_from_portal_support():
     assert "slack invitation" in policy
     assert "portal" in policy
     assert "do not suggest" in policy
+
+
+def test_volunteer_policy_distinguishes_training_from_prerequisites():
+    policy = get_system_policy("volunteer").lower()
+    policy = " ".join(policy.split())
+
+    assert "mandatory prerequisites" in policy
+    assert "do not infer that training must be completed" in policy
+    assert "unless the faq evidence explicitly states this" in policy
+
+
+def test_training_prerequisite_policy_is_volunteer_specific():
+    policy = get_system_policy("trainee").lower()
+    policy = " ".join(policy.split())
+
+    assert "do not infer that training must be completed" not in policy
