@@ -26,6 +26,8 @@ from app_policy import (
 )
 from chat_engine import generate_ai_reply
 from chat_utils import repeated_onboarding_followup
+from volunteer_support import volunteer_support_reply
+from trainee_support import trainee_support_reply
 from faq_loader import (
     approved_faq,
     reviewed_faq,
@@ -249,7 +251,7 @@ def evaluate_case(case, mode, history=None):
 
 
         if not matches:
-            reply = get_no_match_reply(role)
+            reply = get_no_match_reply(role, search_query)
         else:
             reply = controlled_reply(matches[0])
 
@@ -259,13 +261,26 @@ def evaluate_case(case, mode, history=None):
                     if controlled_reply(record) is None
                 ]
 
-                reply = generate_ai_reply(
-                    search_query=search_query,
-                    user_role=role,
-                    evidence=evidence,
-                    history=history,
-                )
+                # Apply role-specific deterministic support safeguards.
+                if role == "volunteer":
+                    reply = volunteer_support_reply(
+                        search_query,
+                        evidence,
+                    )
+                elif role == "trainee":
+                    reply = trainee_support_reply(
+                        search_query,
+                        evidence,
+                    )
 
+                # Use AI generation only when no safeguard applies.
+                if reply is None:
+                    reply = generate_ai_reply(
+                        search_query=search_query,
+                        user_role=role,
+                        evidence=evidence,
+                        history=history,
+                    )
     return {
         "case_id": case["id"],
         "role": role,

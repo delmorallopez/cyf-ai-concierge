@@ -1043,7 +1043,34 @@ def retrieve(question, faq_records, limit=4):
 
     target_ids = []
 
-    if has_device and not excluded_intent:
+    laptop_return_intent = (
+        has_device
+        and re.search(
+            r"\b(?:return|returns|returning|returned)\b"
+            r"|\bsend\b.*\bback\b",
+            normalized_laptop_query,
+        )
+    )
+
+    laptop_duration_intent = (
+        has_device
+        and re.search(
+            r"\b(?:how long|loan duration|loan period)\b",
+            normalized_laptop_query,
+        )
+        and re.search(
+            r"\b(?:keep|borrow|loan|loans)\b",
+            normalized_laptop_query,
+        )
+    )
+
+    if laptop_return_intent:
+        target_ids = ["CYF-T5-008", "CYF-T3-010"]
+
+    elif laptop_duration_intent:
+        target_ids = ["CYF-T3-010"]
+
+    elif has_device and not excluded_intent:
         if loan_intent:
             target_ids = ["CYF-T3-010", "CYF-T1-012"]
         elif access_intent:

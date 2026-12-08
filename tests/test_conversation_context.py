@@ -388,3 +388,131 @@ def test_unrelated_question_with_followup_keywords():
     )
 
     assert result == question
+
+
+def test_laptop_duration_followup():
+    history = [
+        {
+            "role": "user",
+            "content": (
+                "I have been accepted onto Intro to Programming. "
+                "Can I request a laptop?"
+            ),
+        }
+    ]
+
+    result = contextual_query(
+        "How long can I keep it?",
+        history,
+        "trainee",
+    )
+
+    assert "laptop" in result.lower()
+
+
+def test_laptop_return_followup():
+    history = [
+        {
+            "role": "user",
+            "content": "Can I request a CYF laptop?",
+        },
+        {
+            "role": "user",
+            "content": "How long can I keep it?",
+        },
+    ]
+
+    result = contextual_query(
+        "How do I return it?",
+        history,
+        "trainee",
+    )
+
+    assert "laptop" in result.lower()
+    assert "return" in result.lower()
+
+
+def test_missing_charger_keeps_laptop_return_context():
+    history = [
+        {
+            "role": "user",
+            "content": "Can I request a CYF laptop?",
+        },
+        {
+            "role": "user",
+            "content": "How long can I keep it?",
+        },
+        {
+            "role": "user",
+            "content": "How do I return it?",
+        },
+    ]
+
+    result = contextual_query(
+        "What happens if I have lost the charger?",
+        history,
+        "trainee",
+    )
+
+    assert "laptop" in result.lower()
+    assert "return" in result.lower()
+    assert "charger" in result.lower()
+
+
+def test_explicit_topic_change_does_not_inherit_laptop():
+    history = [
+        {
+            "role": "user",
+            "content": "How do I return my CYF laptop?",
+        }
+    ]
+
+    question = "Different question: how do I apply?"
+
+    result = contextual_query(
+        question,
+        history,
+        "trainee",
+    )
+
+    assert result == question
+
+
+def test_unrelated_question_does_not_inherit_laptop():
+    history = [
+        {
+            "role": "user",
+            "content": "Can I request a CYF laptop?",
+        },
+        {
+            "role": "user",
+            "content": "What is the attendance policy?",
+        },
+    ]
+
+    question = "What happens if I miss a class?"
+
+    result = contextual_query(
+        question,
+        history,
+        "trainee",
+    )
+
+    assert result == question
+
+
+def test_laptop_context_is_trainee_specific():
+    history = [
+        {
+            "role": "user",
+            "content": "Can I request a CYF laptop?",
+        }
+    ]
+
+    result = contextual_query(
+        "How long can I keep it?",
+        history,
+        "volunteer",
+    )
+
+    assert "laptop" not in result.lower()

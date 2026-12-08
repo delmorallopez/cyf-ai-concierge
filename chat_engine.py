@@ -35,6 +35,15 @@ def generate_ai_reply(
         + "- Preserve important qualifications, conditions, exceptions, "
         "and uncertainty stated in the FAQ evidence.\n"
 
+        + "- Do not omit relevant supported information when "
+        "the FAQ evidence only partially answers the question.\n"
+        + "- Answer the supported part before acknowledging uncertainty "
+        "about the unsupported part of the question.\n"
+        + "- Do not let instructions to avoid repetition prevent "
+        "you from restating relevant mandatory requirements.\n"
+        + "- Clearly distinguish documented requirements from "
+        "exceptions or circumstances not covered by the FAQ.\n"
+
 
         + "- When the FAQ describes a process, service, or programme, "
         "preserve the essential actions, responsibilities, "
@@ -99,5 +108,6 @@ def generate_ai_reply(
 
     return (
         response.choices[0].message.content
-        or get_no_match_reply(user_role)
-    )
+        or get_no_match_reply(user_role, search_query)
+    )  or get_no_match_reply(user_role)
+    

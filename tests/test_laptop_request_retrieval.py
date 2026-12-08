@@ -89,3 +89,59 @@ def test_laptop_question_variations(question, expected_first_id):
         f"\nExpected first FAQ: {expected_first_id}"
         f"\nActual: {[record['id'] for record in matches]}"
     )
+
+@pytest.mark.parametrize(
+    "question, expected_first_id",
+    [
+        (
+            "What happens if I have lost the charger? "
+            "Context: returning my CYF laptop.",
+            "CYF-T5-008",
+        ),
+        (
+            "What happens if I have lost the charger "
+            "and need to return my CYF laptop?",
+            "CYF-T5-008",
+        ),
+        (
+            "Can I return a laptop without its charger?",
+            "CYF-T5-008",
+        ),
+        (
+            "What happens if I am returning my CYF laptop "
+            "without all accessories?",
+            "CYF-T5-008",
+        ),
+        (
+            "How long can I keep my CYF laptop loan?",
+            "CYF-T3-010",
+        ),
+        (
+            "What happens if my CYF laptop stops working?",
+            "CYF-T3-016",
+        ),
+        (
+            "My CYF laptop is broken. Can I get technical support?",
+            "CYF-T3-016",
+        ),
+        (
+            "What are the minimum laptop specifications?",
+            "CYF-T2-016",
+        ),
+    ],
+)
+def test_laptop_support_retrieval_variations(
+    question, expected_first_id
+):
+    records = reviewed_faq()
+    matches = retrieve(question, records)
+
+    assert matches, f"No FAQ retrieved for: {question}"
+
+    assert matches[0]["id"] == expected_first_id, (
+        f"\nQuestion: {question}"
+        f"\nExpected first FAQ: {expected_first_id}"
+        f"\nActual: {[record['id'] for record in matches]}"
+    )
+
+    

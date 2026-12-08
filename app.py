@@ -26,6 +26,7 @@ from faq_loader import (
 from chat_utils import TOPIC_RESPONSES, repeated_onboarding_followup, clarify_ambiguous_link
 from chat_engine import generate_ai_reply
 from volunteer_support import volunteer_support_reply
+from trainee_support import trainee_support_reply
 
 from volunteer_registration import (
     is_volunteer_registration_question,
@@ -266,6 +267,90 @@ def contextual_query(prompt: str, history: list, user_role: str = "trainee") -> 
         return prompt
 
 
+    # Resolve short trainee laptop follow-ups using recent user context.
+    if user_role == "trainee":
+        laptop_pattern = r"\b(?:laptop|laptops)\b"
+
+        duration_pattern = (
+            r"how long can i (?:keep|borrow|use) it"
+        )
+
+        return_pattern = (
+            r"how (?:do|can|should) i return it"
+        )
+
+        accessory_pattern = (
+            r"\b(?:charger|accessory|accessories)\b"
+        )
+
+        normalized_prompt = prompt.strip().rstrip("?!.").lower()
+
+        duration_followup = re.fullmatch(
+            duration_pattern,
+            normalized_prompt,
+        )
+
+        return_followup = re.fullmatch(
+            return_pattern,
+            normalized_prompt,
+        )
+
+        accessory_followup = (
+            len(prompt.split()) <= 12
+            and re.search(accessory_pattern, prompt, re.I)
+            and not re.search(laptop_pattern, prompt, re.I)
+        )
+
+        if duration_followup or return_followup or accessory_followup:
+            laptop_context = False
+            return_context = False
+
+            recent_user_messages = [
+                message["content"]
+                for message in history
+                if message["role"] == "user"
+            ][-5:]
+
+            for content in reversed(recent_user_messages):
+                normalized = content.strip().rstrip("?!.").lower()
+
+                if re.search(
+                    r"\b(new topic|different question|unrelated question)\b",
+                    content,
+                    re.I,
+                ):
+                    break
+
+                if re.search(laptop_pattern, content, re.I):
+                    laptop_context = True
+
+                    if re.search(r"\breturn\b", content, re.I):
+                        return_context = True
+
+                    break
+
+                if re.fullmatch(return_pattern, normalized):
+                    return_context = True
+                    continue
+
+                if re.fullmatch(duration_pattern, normalized):
+                    continue
+
+                # Stop when an unrelated user question is encountered.
+                break
+
+            if laptop_context:
+                if duration_followup:
+                    return "How long can I keep my CYF laptop loan?"
+
+                if return_followup:
+                    return "How do I return my CYF laptop?"
+
+                if accessory_followup and return_context:
+                    return (
+                        f"{prompt} Context: returning my CYF laptop."
+                    )
+                
     # Resolve answers to a previous link clarification.
     if user_role == "trainee":
         previous_assistant = next(
@@ -647,6 +732,21 @@ if prompt := st.chat_input(chat_placeholder):
                 ):
                     reply = support_reply
 
+                                # Check trainee support evidence
+                elif (
+                    st.session_state.user_role == "trainee"
+                    and (
+                        support_reply := trainee_support_reply(
+                            search_query,
+                            [
+                                r for r in matches
+                                if controlled_reply(r) is None
+                            ],
+                        )
+                    ) is not None
+                ):
+                    reply = support_reply
+                    
                 # 6. Check OpenAI API configuration
                 elif not os.getenv("OPENAI_API_KEY"):
                     reply = (

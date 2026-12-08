@@ -80,7 +80,7 @@ NO_RECORDS_REPLY = (
 
 
 def get_no_match_reply(user_role: str, question: str = "") -> str:
-    """Return a safe, role-appropriate fallback with useful guidance."""
+    """Return a safe, role-appropriate and topic-aware fallback."""
 
     if user_role == "volunteer":
         return (
@@ -90,13 +90,48 @@ def get_no_match_reply(user_role: str, question: str = "") -> str:
             "for further guidance."
         )
 
-    normalized = question.lower()
+    normalized = question.strip().lower()
 
-    # Course capacity and intake availability
-    if re.search(
-        r"\b(capacity|places|spaces|slots|intake|cohort|full)\b",
+    # Preserve backward compatibility when no question is supplied.
+    if not normalized:
+        return NO_MATCH_REPLY
+
+    # Laptop and equipment support.
+    laptop_intent = re.search(
+        r"\b(?:laptop|laptops|charger|chargers)\b",
         normalized,
-    ):
+    )
+
+    brand_intent = re.search(
+        r"\b(?:brand|brands|manufacturer|manufacturers|make|model|models)\b",
+        normalized,
+    )
+
+    if laptop_intent and brand_intent:
+        return (
+            "I can't confirm which laptop brands CodeYourFuture "
+            "provides from the available FAQ information. "
+            "Please contact the CYF team directly for further "
+            "information about the equipment available."
+        )
+
+    if laptop_intent:
+        return (
+            "I can't confirm the answer to your laptop question "
+            "from the available CodeYourFuture FAQ information. "
+            "Please contact the CYF team directly for further guidance."
+        )
+
+    # Course capacity and intake availability.
+    capacity_intent = re.search(
+        r"\b(?:capacity|intake|cohort)\b"
+        r"|\b(?:available|remaining)\s+(?:places|spaces|slots)\b"
+        r"|\b(?:places|spaces|slots)\s+(?:available|left|remaining)\b"
+        r"|\b(?:course|class|programme|program)\s+(?:is\s+)?full\b",
+        normalized,
+    )
+
+    if capacity_intent:
         return (
             "I can't confirm the current course capacity or intake "
             "availability from the reviewed CodeYourFuture FAQs. "
@@ -105,7 +140,24 @@ def get_no_match_reply(user_role: str, question: str = "") -> str:
             "Please confirm current availability directly with the CYF team."
         )
 
-    return NO_MATCH_REPLY
+    # Application, registration and eligibility guidance.
+    application_intent = re.search(
+        r"\b(?:apply|application|applications|register|registration|"
+        r"enrol|enrolment|enroll|enrollment|eligibility|eligible)\b"
+        r"|\bsign[\s-]?up\b"
+        r"|\bbecome\s+a\s+student\b",
+        normalized,
+    )
+
+    if application_intent:
+        return NO_MATCH_REPLY
+
+    # General trainee questions and support.
+    return (
+        "I can't confirm that from the available CodeYourFuture "
+        "FAQ information. "
+        "Please contact the CYF team directly for further guidance."
+    )
 
 
 
@@ -199,6 +251,20 @@ Focus on:
 Use only the provided FAQ evidence for factual answers.
 Do not invent eligibility decisions, application outcomes,
 course dates, contact details, or links.
+
+TRAINEE LAPTOP LOANS AND EQUIPMENT:
+- Do not invent maximum laptop loan quantities.
+- Do not infer a one-laptop-per-trainee restriction
+  from a process describing how to request a laptop.
+- Do not invent laptop loan extensions.
+- Do not invent penalties for missing or unreturned equipment.
+- Only confirm loan quantities, durations, extensions,
+  restrictions, and return procedures explicitly supported
+  by the FAQ evidence.
+- If a laptop policy is not specified in the FAQ evidence,
+  clearly acknowledge that it cannot be confirmed.
+- Do not use words such as "typically", "usually", or
+  "normally" to introduce unsupported laptop policies.
 
 Do not use volunteer-specific procedures as trainee guidance.
 For official trainee application and course guidance, users may visit
